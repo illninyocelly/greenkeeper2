@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#184f2f" />
+  <link rel="manifest" href="manifest.json" />
+  <title>GreenKeeper · Zone 9b Care</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .tab-active { background: #184f2f; color: white; }
+    .card { box-shadow: 0 10px 25px rgba(0,0,0,.06); }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-800">
+  <header class="sticky top-0 z-40 bg-white/80 backdrop-blur border-b border-stone-200">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center gap-3">
+      <img src="assets/icon-192.png" class="w-8 h-8 rounded-xl" alt="leaf icon">
+      <div class="flex-1">
+        <h1 class="text-lg font-bold">GreenKeeper</h1>
+        <p class="text-xs text-stone-500">Zone 9b pruning & feeding calendar</p>
+      </div>
+      <button id="installBtn" class="px-3 py-1.5 rounded-xl border border-stone-300 text-sm hover:bg-stone-100">Install</button>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-6">
+    <section class="mb-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="col-span-2">
+        <label class="text-xs font-semibold text-stone-600">Filter by plant</label>
+        <input id="plantSearch" type="search" placeholder="Type to filter (e.g., loropetalum)"
+          class="w-full mt-1 rounded-xl border border-stone-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-stone-600">Show month group</label>
+        <select id="monthSelect" class="w-full mt-1 rounded-xl border border-stone-300 px-3 py-2">
+          <option>Jan-Feb</option>
+          <option>Mar-Apr</option>
+          <option>May-Jun</option>
+          <option>Jul-Aug</option>
+          <option>Sep-Oct</option>
+          <option>Nov-Dec</option>
+        </select>
+      </div>
+    </section>
+
+    <nav class="flex gap-2 mb-4 overflow-x-auto" id="tabs">
+      <button data-tab="calendar" class="px-3 py-2 rounded-xl border border-stone-300 text-sm tab-active">Calendar</button>
+      <button data-tab="plants" class="px-3 py-2 rounded-xl border border-stone-300 text-sm">Plants</button>
+      <button data-tab="checklist" class="px-3 py-2 rounded-xl border border-stone-300 text-sm">Checklist</button>
+    </nav>
+
+    <section id="view-calendar" class="space-y-4">
+      <div class="card bg-white rounded-2xl p-4 border border-stone-200">
+        <h2 id="monthTitle" class="text-xl font-bold mb-1">Jan-Feb</h2>
+        <p class="text-sm text-stone-600 mb-3">Zone 9b guidance for pruning & feeding.</p>
+        <div class="grid gap-4 md:grid-cols-2">
+          <div>
+            <h3 class="font-semibold mb-2">Pruning Focus</h3>
+            <ul id="pruningList" class="list-disc pl-5 space-y-1"></ul>
+          </div>
+          <div>
+            <h3 class="font-semibold mb-2">Fertilizing Focus</h3>
+            <ul id="feedingList" class="list-disc pl-5 space-y-1"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card bg-white rounded-2xl p-4 border border-stone-200">
+        <div class="flex items-center justify-between">
+          <h3 class="font-semibold">Notifications</h3>
+          <button id="notifTest" class="text-xs px-2 py-1 rounded-lg border border-stone-300">Test</button>
+        </div>
+        <p class="text-sm text-stone-600 mt-1">Get reminders for pruning & fertilizing (best effort on-device; for guaranteed alerts, also add ICS to your calendar).</p>
+        <div class="mt-3 grid gap-3 md:grid-cols-3">
+          <div>
+            <label class="text-xs font-semibold text-stone-600">Enable</label>
+            <div class="mt-1">
+              <button id="notifEnable" class="px-3 py-2 rounded-xl bg-emerald-600 text-white">Allow Notifications</button>
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-stone-600">Reminder Time</label>
+            <input id="notifTime" type="time" value="09:00" class="w-full mt-1 rounded-xl border border-stone-300 px-3 py-2">
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-stone-600">Months</label>
+            <select id="notifMonths" multiple class="w-full mt-1 rounded-xl border border-stone-300 px-3 py-2 h-24">
+              <option>Jan-Feb</option>
+              <option>Mar-Apr</option>
+              <option>May-Jun</option>
+              <option>Jul-Aug</option>
+              <option>Sep-Oct</option>
+              <option>Nov-Dec</option>
+            </select>
+          </div>
+        </div>
+        <div class="mt-3">
+          <button id="notifSave" class="px-3 py-2 rounded-xl border border-stone-300">Save Preferences</button>
+        </div>
+        <p class="text-xs text-stone-500 mt-2">Tip: Also export ICS events to your phone’s calendar for guaranteed alarms.</p>
+      </div>
+
+      <div class="card bg-white rounded-2xl p-4 border border-stone-200">
+        <h3 class="font-semibold mb-2">Per-Plant Notes</h3>
+        <div id="plantNotes" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <section id="view-plants" class="hidden space-y-3">
+      <div id="plantsGrid" class="grid sm:grid-cols-2 gap-3"></div>
+    </section>
+
+    <section id="view-checklist" class="hidden space-y-3">
+      <div class="card bg-white rounded-2xl p-4 border border-stone-200">
+        <h3 class="font-semibold mb-2">Today's Tasks</h3>
+        <p class="text-sm text-stone-600 mb-3">Mark items done. Stored on device.</p>
+        <div class="space-y-2" id="checklist"></div>
+        <div class="mt-3">
+          <input id="newTask" placeholder="Add a custom task…" class="rounded-xl border border-stone-300 px-3 py-2 w-3/4">
+          <button id="addTaskBtn" class="ml-2 px-3 py-2 rounded-xl bg-emerald-600 text-white">Add</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-4xl mx-auto px-4 pb-8 text-center text-xs text-stone-500">
+    Crafted for your Pensacola (Zone 9b) garden • Works offline once installed
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js');
+      });
+    }
+  </script>
+</body>
+</html>
